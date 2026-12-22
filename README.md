@@ -1,8 +1,8 @@
-# Specimen M-03 Chamber
+# Mycelial Entity
 
-Experiencia 3D en primera persona para el navegador: entra en un invernadero sellado y rodea al Specimen M-03, una criatura micelial cuyos tres ojos te siguen.
+Experiencia 3D en primera persona para el navegador: entra en un invernadero sellado y rodea a la Mycelial Entity, una criatura cuyos tres ojos te siguen.
 
-Versión en línea: https://www.defectosespeciales.com/portfolio/exp/specimen/
+Versión en línea: https://defectosespeciales.github.io/mycelial-entity/
 
 ## Derechos
 
