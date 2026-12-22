@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>Specimen M-03 Chamber</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Step into a sealed greenhouse and circle Specimen M-03, a mycelial creature whose three bloodshot eyes follow your every move. Run, and it loses sight of you and starts to search. A short first-person 3D experience in the browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Specimen M-03 Chamber">
+<meta property="og:description" content="Step into a sealed greenhouse and circle Specimen M-03, a mycelial creature whose three bloodshot eyes follow your every move. Run, and it loses sight of you and starts to search. A short first-person 3D experience in the browser.">
+<!-- Replace https://YOUR-DOMAIN/PATH/ with the real address where you upload this folder -->
+<meta property="og:image" content="https://www.defectosespeciales.com/portfolio/exp/specimen/og-image.jpg">
+<meta property="og:url" content="https://www.defectosespeciales.com/portfolio/exp/specimen/">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A spiny green mycelial creature with three bloodshot eyes on a planter in a dark room">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Specimen M-03 Chamber">
+<meta name="twitter:description" content="Step into a sealed greenhouse and circle Specimen M-03, a mycelial creature whose three bloodshot eyes follow your every move. Run, and it loses sight of you and starts to search. A short first-person 3D experience in the browser.">
+<meta name="twitter:image" content="https://www.defectosespeciales.com/portfolio/exp/specimen/og-image.jpg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0b0f0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one full-bleed WebGL room; a specimen tag top-left, a field-notes readout bottom-right, an entry card centred. Single dark look by design. */
+:root{
+  --void:#0b0f0c;          /* room darkness */
+  --tag:#e9e4cf;           /* paper of the specimen tag */
+  --ink:#d7dcc8;           /* HUD text */
+  --muted:#8b937e;         /* secondary text */
+  --chlor:#9cc23a;         /* chlorophyll accent */
+  --vein:#d2412f;          /* eye vein red, used once */
+  --display:"Instrument Serif", "Times New Roman", serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;background:var(--void);color:var(--ink);overflow:hidden}
+body{font-family:var(--mono);font-size:13px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none;background:var(--void)}
+.tag{position:fixed;top:calc(16px + env(safe-area-inset-top, 0px));left:max(16px, env(safe-area-inset-left, 0px));
+  display:grid;gap:2px;padding:10px 14px 11px;background:color-mix(in srgb,var(--tag) 92%, transparent);color:#1c2216;
+  border-radius:2px;max-width:min(320px, calc(100vw - 32px));box-shadow:0 6px 24px rgba(0,0,0,.45);transform:rotate(-1.2deg);pointer-events:none}
+.tag .id{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#4d5a33}
+.tag h1{margin:0;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.05;text-wrap:balance}
+.tag h1 i{font-style:italic}
+.tag .meta{font-size:10.5px;color:#3d4630}
+.notes{position:fixed;right:max(16px, env(safe-area-inset-right, 0px));bottom:calc(16px + env(safe-area-inset-bottom, 0px));
+  display:grid;grid-template-columns:auto auto;column-gap:14px;row-gap:3px;padding:10px 12px;background:rgba(10,14,11,.62);
+  border:1px solid rgba(156,194,58,.25);border-radius:3px;font-variant-numeric:tabular-nums;pointer-events:none;backdrop-filter:blur(4px)}
+.notes dt{color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase;align-self:center}
+.notes dd{margin:0;text-align:right;color:var(--ink)}
+#state{color:var(--chlor);font-weight:600}
+.keys{position:fixed;left:max(16px, env(safe-area-inset-left, 0px));bottom:calc(16px + env(safe-area-inset-bottom, 0px));color:var(--muted);font-size:11px;pointer-events:none}
+.keys kbd{font-family:var(--mono);border:1px solid rgba(215,220,200,.3);border-bottom-width:2px;border-radius:3px;padding:0 5px;color:var(--ink)}
+.gate{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 60%, rgba(11,15,12,.35), rgba(11,15,12,.9));z-index:5;padding:16px}
+.gate[hidden]{display:none}
+.gate{overflow-y:auto}
+.copy{margin:6px 0 0;color:var(--muted);font-size:10.5px;letter-spacing:.12em}
+.card{display:grid;gap:14px;max-width:420px;text-align:left}
+.card p{margin:0;line-height:1.6;color:var(--ink);font-size:13px}
+.card .big{font-family:var(--display);font-size:clamp(30px,6vw,44px);line-height:1;color:var(--tag)}
+.card .big i{color:var(--chlor)}
+.bar{height:3px;background:rgba(215,220,200,.15);border-radius:2px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--chlor);transition:width .2s}
+button.enter{justify-self:start;font:600 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--void);background:var(--chlor);
+  border:0;border-radius:3px;padding:11px 18px;cursor:pointer}
+button.enter:disabled{opacity:.4;cursor:wait}
+button.enter:focus-visible,.pad button:focus-visible{outline:2px solid var(--tag);outline-offset:3px}
+.warn{color:var(--vein)}
+.stick{position:fixed;left:calc(max(16px, env(safe-area-inset-left, 0px)) + 6px);bottom:calc(28px + env(safe-area-inset-bottom, 0px));width:140px;height:140px;
+  border-radius:50%;border:1px solid rgba(215,220,200,.28);background:rgba(10,14,11,.32);display:none;pointer-events:none;z-index:4;transition:opacity .2s}
+.stick span{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(215,220,200,.32);border:1px solid rgba(215,220,200,.55)}
+.stick.on{border-color:rgba(156,194,58,.7)}
+.stick.run span{background:var(--chlor);border-color:var(--chlor)}
+.soundbtn{position:fixed;top:calc(16px + env(safe-area-inset-top, 0px));right:max(16px, env(safe-area-inset-right, 0px));z-index:4;
+  font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:rgba(10,14,11,.55);
+  border:1px solid rgba(215,220,200,.3);border-radius:3px;padding:7px 10px;cursor:pointer}
+.soundbtn[aria-pressed="false"]{color:var(--muted)}
+.soundbtn:focus-visible{outline:2px solid var(--tag);outline-offset:3px}
+body.touch .soundbtn{top:auto;bottom:calc(36px + env(safe-area-inset-bottom, 0px))}
+.only-touch{display:none}
+body.touch .only-touch{display:inline}
+body.touch .only-desk{display:none}
+body.touch .stick{display:block}
+body.touch .keys{display:none}
+body.touch .tag{top:calc(10px + env(safe-area-inset-top, 0px));padding:6px 10px 7px;max-width:52vw}
+body.touch .tag .meta{display:none}
+body.touch .tag .id{font-size:8.5px;letter-spacing:.1em}
+body.touch .tag h1{font-size:19px}
+body.touch .notes{top:calc(10px + env(safe-area-inset-top, 0px));bottom:auto;grid-template-columns:auto;row-gap:1px;padding:6px 9px;font-size:11px}
+body.touch .notes dt{display:none}
+body.touch .notes dd:nth-of-type(2),body.touch .notes dd:nth-of-type(3){color:var(--muted)}
+@media (max-width:520px){.tag h1{font-size:21px}}
+</style>
+
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D chamber with the Mycelial Entity at its centre"></canvas>
+
+<div class="tag" aria-hidden="false">
+  <span class="id">Specimen M-03 · sealed greenhouse</span>
+  <h1><i>Mycelial</i> Entity</h1>
+  <span class="meta">Three ocular terminals · 3.2 m · do not feed</span>
+</div>
+
+<dl class="notes" aria-live="polite">
+  <dt>Status</dt><dd id="state">Dormant</dd>
+  <dt>Distance</dt><dd id="dist">—</dd>
+  <dt>Eyes on you</dt><dd id="lock">0 / 3</dd>
+</dl>
+
+<div class="keys"><span class="desk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Shift</kbd> run · mouse look · <kbd>M</kbd> music · <kbd>Esc</kbd> pause</span></div>
+
+<div class="stick" id="stick" aria-hidden="true"><span id="knob"></span></div>
+<button class="soundbtn" id="sound" aria-pressed="true" aria-label="Music on or off">Music on</button>
+<audio id="music" src="3eyes.mp3" loop preload="auto"></audio>
+
+<div class="gate" id="gate">
+  <div class="card">
+    <div class="big" id="gateTitle">Enter the <i>chamber</i></div>
+    <p>The specimen stands in the middle of the room. <span class="only-desk">Walk around it with WASD and look with the mouse.</span><span class="only-touch">Drag with your left thumb to walk and swipe on the right to look.</span> It will follow you with its three eyes. If you run <span class="only-desk">(hold Shift)</span><span class="only-touch">(push the stick all the way)</span>, it can lose sight of you and will have to search.</p>
+    <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+    <p id="loadmsg" style="color:var(--muted);font-size:11px">Loading the specimen…</p>
+    <button class="enter" id="enter" disabled>Enter</button>
+    <p class="copy">© 2026 DFX</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@7.54.0/babylon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.0/babylonjs.loaders.min.js"></script>
+<script>
+(async function(){
+const B = BABYLON, V3 = B.Vector3, Q = B.Quaternion;
+const canvas = document.getElementById('c');
+const TOUCH = matchMedia('(pointer:coarse)').matches;
+if (TOUCH) document.body.classList.add('touch');
+const LOW = TOUCH;   // phones and tablets: lighter rendering
+const engine = new B.Engine(canvas, !LOW, {preserveDrawingBuffer:false, stencil:true});
+if (LOW) engine.setHardwareScalingLevel(Math.max(1, 1.15 / Math.min(window.devicePixelRatio || 1, 1)));
+const scene = new B.Scene(engine);
+scene.clearColor = new B.Color4(0.035,0.05,0.04,1);
+scene.fogMode = B.Scene.FOGMODE_EXP2; scene.fogDensity = 0.045; scene.fogColor = new B.Color3(0.05,0.07,0.055);
+scene.collisionsEnabled = true;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- room ---------- */
+const ROOM = 9, H = 6;
+function noiseTex(name, size, base, spots, opts={}){
+  const t = new B.DynamicTexture(name, size, scene, true); const c = t.getContext();
+  c.fillStyle = base; c.fillRect(0,0,size,size);
+  for (let i=0;i<spots.n;i++){
+    const x=Math.random()*size, y=Math.random()*size, r=spots.r[0]+Math.random()*(spots.r[1]-spots.r[0]);
+    const g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,spots.c); g.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=g; c.fillRect(x-r,y-r,2*r,2*r);
+  }
+  if (opts.tiles){ c.strokeStyle='rgba(0,0,0,.55)'; c.lineWidth=3; const s=size/opts.tiles;
+    for(let i=0;i<=opts.tiles;i++){c.beginPath();c.moveTo(i*s,0);c.lineTo(i*s,size);c.stroke();c.beginPath();c.moveTo(0,i*s);c.lineTo(size,i*s);c.stroke();} }
+  if (opts.drips){ for(let i=0;i<opts.drips;i++){const x=Math.random()*size; const g=c.createLinearGradient(0,0,0,size*0.9);
+    g.addColorStop(0,'rgba(40,60,30,.35)'); g.addColorStop(1,'rgba(40,60,30,0)'); c.fillStyle=g; c.fillRect(x,0,2+Math.random()*6,size*(.3+Math.random()*.6));} }
+  t.update(); t.wrapU = t.wrapV = B.Texture.WRAP_ADDRESSMODE; return t;
+}
+const floorMat = new B.PBRMaterial('floor', scene);
+floorMat.albedoTexture = noiseTex('ft', LOW ? 512 : 1024, '#2a2e27', {n:220,r:[20,120],c:'rgba(10,14,8,.5)'}, {tiles:8});
+floorMat.albedoTexture.uScale = floorMat.albedoTexture.vScale = 2;
+floorMat.metallic = 0; floorMat.roughness = 0.45;
+const floor = B.MeshBuilder.CreateGround('floor',{width:ROOM*2,height:ROOM*2},scene); floor.material = floorMat; floor.receiveShadows = true; floor.checkCollisions = true;
+const wallMat = new B.PBRMaterial('wall', scene);
+wallMat.albedoTexture = noiseTex('wt', LOW ? 512 : 1024, '#3a4035', {n:160,r:[30,180],c:'rgba(20,30,15,.45)'}, {drips:60});
+wallMat.albedoTexture.uScale = 3; wallMat.metallic = 0; wallMat.roughness = 0.9;
+const walls = [];
+for (const [x,z,ry] of [[0,ROOM,0],[0,-ROOM,Math.PI],[ROOM,0,Math.PI/2],[-ROOM,0,-Math.PI/2]]){
+  const w = B.MeshBuilder.CreatePlane('w',{width:ROOM*2,height:H,sideOrientation:B.Mesh.DOUBLESIDE},scene);
+  w.position.set(x,H/2,z); w.rotation.y = ry; w.material = wallMat; w.checkCollisions = true; w.receiveShadows = true; walls.push(w);
+}
+const ceil = B.MeshBuilder.CreatePlane('ceil',{size:ROOM*2},scene); ceil.rotation.x = -Math.PI/2; ceil.position.y = H;
+const ceilMat = new B.StandardMaterial('cm',scene); ceilMat.diffuseColor = new B.Color3(.05,.06,.05); ceilMat.backFaceCulling=false; ceil.material = ceilMat;
+// planter bed
+const bedMat = new B.PBRMaterial('bed', scene); bedMat.albedoTexture = noiseTex('bt',512,'#1d1a14',{n:400,r:[3,18],c:'rgba(70,60,40,.5)'}); bedMat.roughness = 1; bedMat.metallic = 0;
+const bed = B.MeshBuilder.CreateCylinder('bed',{diameter:4.4,height:0.18,tessellation:64},scene); bed.position.y = 0.09; bed.material = bedMat; bed.receiveShadows = true;
+const rim = B.MeshBuilder.CreateTorus('rim',{diameter:4.5,thickness:0.14,tessellation:96},scene); rim.position.y = 0.17;
+const rimMat = new B.PBRMaterial('rimm',scene); rimMat.albedoColor = new B.Color3(.18,.2,.17); rimMat.metallic=.6; rimMat.roughness=.4; rim.material = rimMat;
+const collider = B.MeshBuilder.CreateCylinder('col',{diameter:4.2,height:4},scene); collider.position.y = 2; collider.isVisible = false; collider.checkCollisions = true;
+
+/* ---------- lights ---------- */
+const hemi = new B.HemisphericLight('h', new V3(0,1,0), scene); hemi.intensity = 0.5; hemi.diffuse = new B.Color3(.7,.85,.7); hemi.groundColor = new B.Color3(.08,.1,.07);
+const spot = new B.SpotLight('s', new V3(0.6,H-0.2,-0.8), new V3(-0.1,-1,0.15), Math.PI/2.6, 6, scene);
+spot.intensity = 160; spot.diffuse = new B.Color3(1,.95,.82);
+const lamp = new B.SpotLight('lamp', new V3(0,0,0), new V3(0,0,1), Math.PI/3, 4, scene); lamp.intensity = 22; lamp.diffuse = new B.Color3(1,.9,.75); lamp.range = 14;
+const shadows = new B.ShadowGenerator(LOW ? 512 : 1024, spot);
+if (LOW) shadows.useExponentialShadowMap = true; else { shadows.useBlurExponentialShadowMap = true; shadows.blurKernel = 24; }
+shadows.darkness = 0.25;
+// hanging lamp shade
+const shade = B.MeshBuilder.CreateCylinder('shade',{diameterTop:0.25,diameterBottom:0.9,height:0.45,tessellation:32},scene); shade.position.set(0.6,H-0.25,-0.8);
+const shadeMat = new B.PBRMaterial('sh',scene); shadeMat.albedoColor = new B.Color3(.12,.14,.1); shadeMat.metallic=.8; shadeMat.roughness=.35; shadeMat.emissiveColor = new B.Color3(.05,.05,.03); shade.material = shadeMat;
+
+/* ---------- player ---------- */
+const cam = new B.UniversalCamera('me', new V3(0,1.7,-7), scene);
+cam.setTarget(new V3(0,1.9,0)); cam.minZ = 0.05; cam.fov = 1.0;
+cam.keysUp=[87,38]; cam.keysDown=[83,40]; cam.keysLeft=[65,37]; cam.keysRight=[68,39];
+cam.speed = 0.055; cam.inertia = 0.86; cam.angularSensibility = 2600;
+cam.checkCollisions = true; cam.ellipsoid = new V3(0.35,0.8,0.35);
+cam.attachControl(canvas, true);
+if (TOUCH){ cam.inputs.removeByType('FreeCameraTouchInput'); cam.inputs.removeByType('FreeCameraMouseInput'); }  // our own touch controls below
+lamp.parent = cam;
+
+/* ---------- spores ---------- */
+const sporeTex = new B.DynamicTexture('spore',64,scene,false); { const c=sporeTex.getContext(); const g=c.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(230,255,180,1)'); g.addColorStop(.35,'rgba(180,220,90,.5)'); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(0,0,64,64); sporeTex.update(); sporeTex.hasAlpha=true; }
+const ps = new B.ParticleSystem('spores', LOW ? 140 : 500, scene); ps.particleTexture = sporeTex;
+ps.emitter = new V3(0,0.4,0); ps.minEmitBox = new V3(-5,0,-5); ps.maxEmitBox = new V3(5,3,5);
+ps.color1 = new B.Color4(.75,.9,.45,.55); ps.color2 = new B.Color4(.55,.75,.3,.35); ps.colorDead = new B.Color4(.3,.4,.2,0);
+ps.minSize = 0.02; ps.maxSize = 0.06; ps.minLifeTime = 6; ps.maxLifeTime = 12; ps.emitRate = reduceMotion ? 10 : (LOW ? 14 : 45);
+ps.direction1 = new V3(-.05,.12,-.05); ps.direction2 = new V3(.05,.25,.05); ps.minEmitPower = .2; ps.maxEmitPower = .5; ps.gravity = new V3(0,.01,0);
+ps.blendMode = B.ParticleSystem.BLENDMODE_ADD; ps.start();
+
+/* ---------- specimen ---------- */
+const bar = document.getElementById('bar'), msg = document.getElementById('loadmsg'), enterBtn = document.getElementById('enter');
+let res;
+try{
+  res = await B.SceneLoader.ImportMeshAsync('', './', 'specimen.glb', scene, ev => {
+    if (ev.lengthComputable) bar.style.width = (100*ev.loaded/ev.total).toFixed(0)+'%';
+  });
+}catch(e){ msg.textContent = 'The specimen could not be loaded. Reload the page to try again.'; msg.className='warn'; return; }
+bar.style.width='100%'; msg.textContent = 'Specimen awake.'; enterBtn.disabled = false;
+
+const root = res.meshes[0];
+const SCALE = 0.45;
+root.scaling.scaleInPlace(SCALE); root.position.y = 0.16;
+for (const m of res.meshes){ if(!m.getTotalVertices()) continue; shadows.addShadowCaster(m); m.receiveShadows = true; }
+const idle = res.animationGroups.find(a=>a.name==='Idle_Breathing') || res.animationGroups[0];
+idle.start(true, 1.0, idle.from, idle.to);
+const N = n => res.transformNodes.find(t=>t.name===n) || res.meshes.find(m=>m.name===n) || scene.getNodeByName(n);
+
+/* ---------- behaviour ---------- */
+const UP = V3.Up(), tmpM = new B.Matrix();
+const rnd = (a,b)=>a+Math.random()*(b-a);
+const damp = (rate,dt)=>1-Math.exp(-rate*dt);
+function aimQuat(node, target, maxAng){
+  // rotation (in parent space) that points the node's local +Y at a world target
+  node.parent.computeWorldMatrix(true); node.computeWorldMatrix(true);
+  node.parent.getWorldMatrix().invertToRef(tmpM);
+  const dirL = V3.TransformNormal(target.subtract(node.getAbsolutePosition()), tmpM).normalize();
+  const axis = V3.Cross(UP, dirL); const s = axis.length();
+  if (s < 1e-6) return Q.Identity();
+  let ang = Math.acos(Math.min(1, Math.max(-1, V3.Dot(UP, dirL))));
+  if (maxAng !== undefined) ang = Math.min(ang, maxAng);
+  return Q.RotationAxis(axis.scaleInPlace(1/s), ang);
+}
+const smoothQ = new Map();
+function setSmooth(node, qDes, rate, dt){
+  let q = smoothQ.get(node);
+  if (!q){ q = qDes.clone(); smoothQ.set(node,q); }
+  Q.SlerpToRef(q, qDes, damp(rate,dt), q);
+  node.rotationQuaternion = q.clone(); node.computeWorldMatrix(true);
+}
+class Spring { constructor(k,z,v=0){this.k=k;this.z=z;this.x=v;this.v=0;this.goal=v;}
+  step(dt){ const a=this.k*(this.goal-this.x)-2*this.z*Math.sqrt(this.k)*this.v; this.v+=a*dt; this.x+=this.v*dt; return this.x; } }
+class Spring3 { constructor(k,z,p){this.k=k;this.z=z;this.x=p.clone();this.v=V3.Zero();this.goal=p.clone();}
+  step(dt){ const a=this.goal.subtract(this.x).scaleInPlace(this.k).subtractInPlace(this.v.scale(2*this.z*Math.sqrt(this.k)));
+    this.v.addInPlace(a.scaleInPlace(dt)); this.x.addInPlace(this.v.scale(dt)); return this.x; } }
+
+const BODY = [['Trunk_2',0.06,1.6],['Mid_1',0.05,1.8],['Mid_2',0.06,2],['Mid_3',0.07,2.2],['Mid_4',0.08,2.4]].map(([n,w,r])=>({node:N(n),w,r}));
+const CUPS = [
+  {name:'Upper', chain:['CupUp_2','CupUp_3','CupUp_4'], tip:'Eye_Upper', globe:'Globe_Upper', k:7, phase:0.0, bend:1},
+  {name:'Lower', chain:['CupLow_2','CupLow_3','CupLow_4'], tip:'Eye_Lower', globe:'Globe_Lower', k:5, phase:2.1, bend:1},
+  {name:'Bulb',    chain:['Bulb_3','Bulb_4','Bulb_5'],        tip:'Eye_Bulb',    globe:'Globe_Bulb',    k:9, phase:4.0, bend:0.45},
+].map(c=>({ ...c,
+  chainNodes: c.chain.map(n=>N(n)), tipNode: N(c.tip), globeNode: N(c.globe),
+  aim: new Spring3(c.k, 0.78, new V3(0,1.7,-7)),
+  roll: new Spring(9,0.55), h: new Spring(5,0.8), lean: new Spring(6,0.7),
+  sacc: V3.Zero(), saccT: 0, steps: [], stepT: 0, nextGesture: rnd(1.5,4), mood: 'watch', locked:false,
+  seen: true, dir: null, gw: 0, gdist: 7, lostT: 0, lastSeen: new V3(0,1.7,-7), searchC: new V3(0,1.7,-7),
+  wmax: {Upper:1.5, Lower:1.3, Bulb:1.7}[c.name], sweep: {Upper:1.3, Lower:1.0, Bulb:1.6}[c.name]
+}));
+
+/* ---------- self-collision: stalks and cups are capsules that must not interpenetrate ---------- */
+const S = SCALE;
+const SEGS = [];
+const seg = (a,b,r,owner,idx)=>SEGS.push({a:N(a),b:N(b),r:r*S,owner,idx});
+seg('Trunk_1','Trunk_2',.42,null); seg('Trunk_2','Mid_1',.40,null);
+['Mid_1','Mid_2','Mid_3','Mid_4'].forEach((n,i,arr)=>seg(n, arr[i+1]||'CupUp_1', .36, null));
+const CHAINDEF = {Upper:['CupUp_1','CupUp_2','CupUp_3','CupUp_4','Eye_Upper'],
+                  Lower:['CupLow_1','CupLow_2','CupLow_3','CupLow_4','Eye_Lower'],
+                  Bulb:['Bulb_1','Bulb_2','Bulb_3','Bulb_4','Bulb_5','Eye_Bulb']};
+for (const [o,names] of Object.entries(CHAINDEF)) for (let i=0;i<names.length-1;i++) seg(names[i],names[i+1],.30,o,i);
+for (const c of CUPS){
+  const neck = new B.TransformNode('neck_'+c.name, scene); neck.parent = c.tipNode; neck.position.set(0, 0.4, 0); // cup body starts above its narrow neck
+  SEGS.push({a:neck, b:c.globeNode, r:.6*S, owner:c.name, idx:99, cup:true});
+  c.warm = V3.Zero(); c.warmTip = V3.Zero(); c.yieldT = 0; c.yieldS = new Spring(5,1); c.pivot = c.chainNodes[0]; c.pivotIdx = CHAINDEF[c.name].indexOf(c.chain[0]); }
+const byOwner = Object.fromEntries(CUPS.map(c=>[c.name,c])); (window.__micel = window.__micel || {}).cups = CUPS;
+const PAIRS = [];
+for (let i=0;i<SEGS.length;i++) for (let j=i+1;j<SEGS.length;j++){
+  const A=SEGS[i], B2=SEGS[j];
+  if (!A.owner && !B2.owner) continue;                       // static vs static
+  if (A.a===B2.a || A.a===B2.b || A.b===B2.a || A.b===B2.b) continue; // neighbours share a joint
+  if (A.owner && A.owner===B2.owner){                          // same chain: only the cup vs its own lower stalk
+    const cupSeg = A.cup ? A : B2.cup ? B2 : null, other = cupSeg===A ? B2 : A;
+    if (!cupSeg || other.idx >= CHAINDEF[A.owner].length-3) continue;
+  }
+  PAIRS.push({A, B:B2, thr:null});
+}
+function closestSegSeg(p1,q1,p2,q2){
+  const d1=q1.subtract(p1), d2=q2.subtract(p2), r=p1.subtract(p2);
+  const a=V3.Dot(d1,d1), e=V3.Dot(d2,d2), f=V3.Dot(d2,r); let s, t;
+  if (a<1e-9 && e<1e-9){ s=t=0; }
+  else if (a<1e-9){ s=0; t=Math.min(1,Math.max(0,f/e)); }
+  else { const c=V3.Dot(d1,r);
+    if (e<1e-9){ t=0; s=Math.min(1,Math.max(0,-c/a)); }
+    else { const b=V3.Dot(d1,d2), den=a*e-b*b;
+      s = den>1e-9 ? Math.min(1,Math.max(0,(b*f-c*e)/den)) : 0;
+      t = (b*s+f)/e;
+      if (t<0){ t=0; s=Math.min(1,Math.max(0,-c/a)); } else if (t>1){ t=1; s=Math.min(1,Math.max(0,(b-c)/a)); } } }
+  return [p1.add(d1.scale(s)), p2.add(d2.scale(t))];
+}
+const P = n => (n.computeWorldMatrix(true), n.getAbsolutePosition().clone());
+let maxPen = 0;
+const dbg = window.__micel = Object.assign(window.__micel || {}, {avoid:true, cam, stats:{maxPen:0, contacts:0}});
+function measure(){
+  const pos = new Map(); const get = n => pos.get(n) || (pos.set(n, P(n)), pos.get(n));
+  const MARGIN = 0.02; let contacts = 0, worst = 0, pair = '';
+  const push = Object.fromEntries(CUPS.map(c=>[c.name, V3.Zero()])), pushTip = Object.fromEntries(CUPS.map(c=>[c.name, V3.Zero()]));
+  const touched = new Set(), tangles = new Set(), nsum = {}, gapMax = {};
+  for (const pr of PAIRS){
+    const [pa, pb] = closestSegSeg(get(pr.A.a), get(pr.A.b), get(pr.B.a), get(pr.B.b));
+    const d = V3.Distance(pa,pb);
+    if (pr.thr === null) pr.thr = Math.min(pr.A.r + pr.B.r, d - 0.02);   // baseline from the rest pose
+    const gap = pr.thr + MARGIN - d; if (gap <= 0) continue;
+    const pen = gap*gap/(gap + 0.012);                        // soft onset: the push grows smoothly from zero, no chattering
+    contacts++; if (pr.thr - d > worst){ worst = pr.thr - d; pair = pr.A.a.name+'>'+pr.A.b.name+' | '+pr.B.a.name+'>'+pr.B.b.name; }
+    const n = d > 1e-5 ? pa.subtract(pb).scaleInPlace(1/d) : UP.clone();
+    for (const [o,sg] of [[pr.A.owner,1],[pr.B.owner,-1]]) if (o){ touched.add(o); (nsum[o] ||= V3.Zero()).addInPlace(n.scale(sg*pen)); gapMax[o] = Math.max(gapMax[o]||0, gap); }
+    if (pr.A.owner && pr.B.owner && pr.A.owner !== pr.B.owner && pen > MARGIN + 0.04) tangles.add([pr.A.owner, pr.B.owner].sort().join('|'));
+    let own = pr.A.owner && pr.A.owner === pr.B.owner;     // cup touching its own stalk
+    // a cup touching its own stalk tilts on its own joint
+    const share = (pr.A.owner && pr.B.owner && !own) ? 0.5 : 1;
+    for (const [side, p, sgn] of [[pr.A,pa,1],[pr.B,pb,-1]]){
+      if (!side.owner) continue; const c = byOwner[side.owner];
+      if (own && !side.cup) continue;
+      const piv = own ? c.tipNode : c.pivot;
+      const r = p.subtract(get(piv)); const r2 = Math.max(r.lengthSquared(), 0.02);
+      (own ? pushTip : push)[c.name].addInPlace(V3.Cross(r, n.scale(sgn*pen*share)).scaleInPlace(1/r2));
+      if (!own && side.cup){ const rt = p.subtract(get(c.tipNode)); pushTip[c.name].addInPlace(V3.Cross(rt, n.scale(sgn*pen*share*0.5)).scaleInPlace(1/Math.max(rt.lengthSquared(),0.02))); }
+    }
+  }
+  return {push, pushTip, contacts, worst, pair, touched, tangles, nsum, gapMax};
+}
+function rotWorld(n, w){
+  const ang = w.length(); if (ang < 1e-6) return;
+  const pm = n.parent.getWorldMatrix(); pm.invertToRef(tmpM);
+  const axL = V3.TransformNormal(w.scale(1/ang), tmpM).normalize();
+  n.rotationQuaternion = Q.RotationAxis(axL, ang * (pm.determinant() < 0 ? -1 : 1)).multiply(n.rotationQuaternion);
+}
+function refresh(c){ for (const n of [...c.chainNodes, c.tipNode, c.globeNode.parent, c.globeNode]) n.computeWorldMatrix(true); }
+const clampV = (v,m)=>{ const L=v.length(); if (L>m) v.scaleInPlace(m/L); return v; };
+// Collision solve: push the parts apart (warm-started from last frame), then show the result through a light
+// low-pass on the two corrected joints so contacts never flicker.
+const tangle = {}, tangleCool = {};
+function solveCollisions(dt){
+  for (const c of CUPS){
+    rotWorld(c.pivot, c.warm); rotWorld(c.tipNode, c.warmTip); refresh(c);
+    c.tot = c.warm.clone(); c.totTip = c.warmTip.clone();
+  }
+  let m = measure(); const first = m;
+  for (let it=0; it<8 && m.contacts && dbg.avoid; it++){
+    for (const c of CUPS){
+      const w = clampV(m.push[c.name].scale(0.9), 0.3), wt = clampV(m.pushTip[c.name].scale(0.9), 0.3);
+      rotWorld(c.pivot, w); rotWorld(c.tipNode, wt); refresh(c);
+      c.tot.addInPlace(w); c.totTip.addInPlace(wt);
+    }
+    m = measure();
+  }
+  const keep = Math.exp(-2.5*dt), k = damp(dbg.smooth || 12, dt);
+  for (const c of CUPS){
+    c.warm = dbg.avoid ? clampV(c.tot.scale(keep), 1.0) : V3.Zero(); c.warmTip = dbg.avoid ? clampV(c.totTip.scale(keep), 0.9) : V3.Zero();
+    // low-pass the corrected joints (only the correction part, the aim keeps its own smoothing)
+    for (const [n, key] of [[c.pivot,'dP'],[c.tipNode,'dT']]){
+      if (!c[key]) c[key] = n.rotationQuaternion.clone();
+      Q.SlerpToRef(c[key], n.rotationQuaternion, k, c[key]); n.rotationQuaternion = c[key].clone();
+    }
+    refresh(c);
+  }
+  // a stalk that stays pinched for a moment stops pushing and calmly moves out of the knot
+  for (const c of CUPS){
+    c.stuck = (first.gapMax[c.name]||0) > 0.05 ? (c.stuck||0) + dt : Math.max(0, (c.stuck||0) - dt);
+    c.stuckCool = Math.max(0, (c.stuckCool||0) - dt);
+    if (c.stuck > 0.5 && c.yieldT <= 0 && !c.stuckCool && first.nsum[c.name]){
+      const d = first.nsum[c.name].clone(); d.y = 0; if (d.lengthSquared() < 1e-6) d.set(1,0,0); d.normalize();
+      c.yieldT = rnd(1.3, 1.8); c.yieldDir = d; c.yieldRoll = rnd(0.15,0.3)*(Math.random()<.5?-1:1); c.steps = []; applyStep(c);
+      c.stuck = 0; c.stuckCool = 2.5;
+    }
+  }
+  // tangled for a while? the cup farther from me politely steps aside and lets the other through
+  for (const key of new Set([...Object.keys(tangle), ...first.tangles])){
+    tangle[key] = first.tangles.has(key) ? (tangle[key]||0) + dt : Math.max(0, (tangle[key]||0) - 2*dt);
+    tangleCool[key] = Math.max(0, (tangleCool[key]||0) - dt);
+    if (tangle[key] > 0.6 && !tangleCool[key]){
+      const [a1,b1] = key.split('|').map(n=>byOwner[n]);
+      if (a1.yieldT > 0 || b1.yieldT > 0) continue;
+      const pa = P(a1.globeNode), pb = P(b1.globeNode);
+      const [y, o, py, po] = V3.Distance(pa, head) > V3.Distance(pb, head) ? [a1,b1,pa,pb] : [b1,a1,pb,pa];
+      const away = py.subtract(po); away.y = 0; if (away.lengthSquared() < 1e-4) away.set(1,0,0); away.normalize();
+      y.yieldT = rnd(1.4, 2.0); y.yieldDir = away; y.yieldRoll = rnd(0.2,0.35)*(Math.random()<.5?-1:1); y.steps = []; applyStep(y);
+      if (!o.steps.length && Math.random() < 0.6) startGesture(o, 'nod');
+      tangle[key] = 0; tangleCool[key] = 3;
+    }
+  }
+  const mf = measure();
+  dbg.stats.lost = CUPS.filter(c=>!c.seen).length; dbg.stats.maxPen = mf.worst; dbg.stats.contacts = mf.contacts; dbg.stats.pair = mf.pair;
+}
+
+const GESTURES = {
+  tilt:     ()=>[{roll:rnd(.35,.6)*(Math.random()<.5?-1:1),d:rnd(.9,1.6)},{d:.4}],
+  dogTilt:  ()=>{const s=Math.random()<.5?-1:1; return [{roll:.5*s,d:.8},{roll:-.45*s,d:.8},{roll:.15*s,h:.3,d:.6},{d:.4}];},
+  rise:     ()=>[{h:rnd(.9,1.4),roll:rnd(-.15,.15),d:rnd(1.2,2)},{d:.5}],
+  dip:      ()=>[{h:-rnd(.6,1),d:rnd(1,1.6)},{d:.4}],
+  peer:     ()=>[{lean:rnd(.6,1),h:-.2,d:rnd(1.2,2)},{d:.5}],
+  bob:      ()=>[{h:.5,d:.45},{h:-.4,d:.45},{h:.3,roll:.25,d:.6},{d:.4}],
+  nod:      ()=>[{h:-.35,d:.35},{h:.1,d:.35},{d:.3}],
+  found:    ()=>[{h:.7,lean:-.4,roll:rnd(-.3,.3),d:.35},{h:-.15,lean:.5,d:.45},{d:.4}],
+};
+function startGesture(c, type){ c.steps = GESTURES[type](); c.stepT = 0; c.mood = type; applyStep(c); }
+function applyStep(c){ const s = c.steps[0]; if(!s){ c.roll.goal=0; c.h.goal=0; c.lean.goal=0; c.mood='watch'; return; }
+  c.roll.goal = s.roll||0; c.h.goal = s.h||0; c.lean.goal = s.lean||0; c.stepT = s.d; }
+
+let gaitPh = 0, gaitAmp = 0, gaitSide = new V3(), gaitV = 0, gLean = 0, gaitPitch = 0;
+const gBounce = {x:0, v:0}, gNod = {x:0, v:0};
+const spring1 = (s, k, z, dt)=>{ s.v += (-k*s.x - 2*z*Math.sqrt(k)*s.v)*dt; s.x += s.v*dt; };
+let started=false, t=0, prevPos = cam.position.clone(), velS = V3.Zero(), running = false, speedS = new Spring(4,1), stillT = 0, arousal = new Spring(2,1), startleT=0;
+const head = new V3();
+const elState=document.getElementById('state'), elDist=document.getElementById('dist'), elLock=document.getElementById('lock');
+let uiT=0;
+
+scene.onAfterAnimationsObservable.add(()=>{
+  const dt = Math.min(engine.getDeltaTime()/1000, 0.05); if (!dt) return; t += dt;
+  // gait: one step every ~0.7 m (1.1 m running). Each heel strike kicks a small damped bounce and a nod;
+  // between strikes the head rises over the standing leg and the body shifts onto it.
+  { const v = Math.hypot(velS.x, velS.z), run = running || held.stickRun;
+    const stride = run ? 1.1 : 0.7, big = run ? 1.5 : 1;
+    gaitAmp += ((reduceMotion ? 0 : Math.min(1, v/1.0)) - gaitAmp)*damp(5,dt);
+    const prevPh = gaitPh; gaitPh += v*dt/stride;
+    if (Math.floor(gaitPh) !== Math.floor(prevPh) && gaitAmp > 0.15){
+      gBounce.v -= (run ? 0.42 : 0.24)*gaitAmp; gNod.v += (run ? 0.09 : 0.05)*gaitAmp;   // heel strike
+    }
+    spring1(gBounce, 170, 0.42, dt); spring1(gNod, 110, 0.5, dt);
+    const accel = (v - gaitV)/dt; gaitV = v; gLean += (Math.max(-3, Math.min(3, accel)) - gLean)*damp(4,dt);
+    const lift = -gaitAmp*big*0.024*Math.cos(2*Math.PI*gaitPh);            // low at strike, high mid-stance
+    cam.position.y = 1.7 + lift + gBounce.x;
+    cam.position.subtractInPlace(gaitSide);                                // weight over the standing foot
+    const right = cam.getDirection(V3.Right()); right.y = 0; right.normalize();
+    gaitSide = right.scale(gaitAmp*big*0.03*Math.sin(Math.PI*gaitPh)); cam.position.addInPlace(gaitSide);
+    cam.rotation.z = gaitAmp*big*0.012*Math.sin(Math.PI*gaitPh - 0.5);      // roll lags the sway
+    const pitch = gNod.x + gLean*0.004;                                    // nod on impact, lean into acceleration
+    cam.rotation.x += pitch - gaitPitch; gaitPitch = pitch;
+    cam.fov += ((run && v > 2.5 ? 1.07 : 1.0) - cam.fov)*damp(3,dt); }
+  if (!PAIRS.ready){ measure(); PAIRS.ready = true; }   // rest-pose baselines
+  head.copyFrom(cam.position);
+  // player motion & proximity
+  const sp = V3.Distance(head, prevPos)/dt; V3.LerpToRef(velS, head.subtract(prevPos).scaleInPlace(1/dt), damp(6,dt), velS);
+  prevPos.copyFrom(head); speedS.goal = sp; const speed = speedS.step(dt); dbg.speed = speed;
+  const dist = Math.hypot(head.x, head.z);
+  stillT = speed < 0.25 ? stillT+dt : 0;
+  const near = Math.max(0, Math.min(1, (6-dist)/4));
+  arousal.goal = Math.min(1, near*0.7 + Math.min(1,speed/2.5)*0.5); const ar = arousal.step(dt);
+  idle.speedRatio = 0.8 + ar*0.9;
+  // startle: fast approach close by
+  if (dist < 2.9 && speed > 1.6 && startleT <= 0){ startleT = 2.2; CUPS.forEach((c,i)=>{ c.steps=[{lean:-1,h:.9,roll:rnd(-.2,.2),d:1.0+i*.15},{d:.6}]; c.stepT=0; c.mood='startle'; applyStep(c); }); }
+  startleT -= dt;
+  // when the player stops after moving, the cups get curious together (staggered)
+  if (stillT > 1.0 && stillT - dt <= 1.0) CUPS.forEach((c,i)=>{ c.nextGesture = 0.15 + i*0.35; c.pendingCurious = true; });
+
+  // trunk and S-stalk turn slightly toward the player, with a slow travelling sway
+  const amp = reduceMotion ? 0.02 : (0.05 + ar*0.07);
+  BODY.forEach((b,i)=>{
+    const q = Q.Slerp(b.node.rotationQuaternion || Q.Identity(), aimQuat(b.node, head.add(new V3(0,1,0))), b.w);
+    const wave = Q.RotationYawPitchRoll(0, amp*Math.sin(t*0.9 - i*0.7), amp*0.8*Math.sin(t*0.7 - i*0.6 + 1.3));
+    setSmooth(b.node, q.multiply(wave), b.r, dt);
+  });
+
+  let locked = 0;
+  for (const c of CUPS){
+    // gesture scheduler
+    if (c.steps.length){ c.stepT -= dt; if (c.stepT <= 0){ c.steps.shift(); applyStep(c); } }
+    else if (!c.seen){ c.roll.goal = 0.12*Math.sin(t*1.7 + c.phase); c.h.goal = 0.45; c.lean.goal = 0.3; }
+    else { c.nextGesture -= dt;
+      if (c.nextGesture <= 0){
+        const pool = c.pendingCurious ? ['dogTilt','tilt','bob'] : (stillT > 2 ? ['dogTilt','tilt','rise','dip','peer','bob'] : ['tilt','rise','dip','peer']);
+        if (!reduceMotion) startGesture(c, pool[Math.floor(Math.random()*pool.length)]);
+        c.pendingCurious = false; c.nextGesture = rnd(2.5, 6.5);
+      } }
+    const roll = c.roll.step(dt), h = c.h.step(dt), lean = c.lean.step(dt);
+    // perception: the gaze turns with a limited angular speed; if I move faster than that, it loses me
+    const anchor = P(c.pivot);
+    let goal;
+    if (c.seen){ goal = head; }
+    else {
+      c.lostT += dt;
+      if (CUPS.some(o=>o.seen)) V3.LerpToRef(c.searchC, head, damp(0.9,dt), c.searchC);   // follows where the others look
+      if (c.lostT < 0.6) goal = c.lastSeen;                                                // stares where I was
+      else { const st = c.lostT - 0.6, A = Math.min(1.4, 0.35 + 0.28*st);
+        const v = c.searchC.subtract(anchor), ang = A*Math.sin(st*c.sweep + c.phase);
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        goal = anchor.add(new V3(v.x*ca - v.z*sa, v.y + 0.6*Math.sin(st*0.8 + c.phase), v.x*sa + v.z*ca)); }
+    }
+    const want = goal.subtract(anchor); const wantL = want.length(); want.scaleInPlace(1/Math.max(wantL,1e-4));
+    if (!c.dir){ c.dir = want.clone(); c.gdist = wantL; }
+    const th = Math.acos(Math.min(1, Math.max(-1, V3.Dot(c.dir, want))));
+    const wT = Math.min(c.wmax*(c.seen?1:1.3), 3.0*th);
+    c.gw += (wT - c.gw)*damp(5,dt);
+    const stepA = Math.min(c.gw*dt, th);
+    if (th > 1e-4){ const ax = V3.Cross(c.dir, want); if (ax.lengthSquared() > 1e-10){ ax.normalize();
+      c.dir = V3.TransformNormal(c.dir, B.Matrix.RotationAxis(ax, stepA)).normalize(); } }
+    c.gdist += (wantL - c.gdist)*damp(3,dt);
+    const gaze = anchor.add(c.dir.scale(c.gdist));
+    const toHead = head.subtract(anchor).normalize(), err = Math.acos(Math.min(1, Math.max(-1, V3.Dot(c.dir, toHead))));
+    const hd = V3.Distance(head, anchor);
+    if (c.seen && err > 0.45 && hd > 1.8 && speed > 3.0){   // only a fast runner can slip out of sight
+      c.seen = false; c.lostT = 0; c.lastSeen = head.clone(); c.mood = 'lost'; c.steps = []; c.nextGesture = rnd(2,4);
+      c.searchC = head.add(velS.scale(0.6)); c.searchC.y = 1.7;
+    } else if (!c.seen && (err < 0.28 || hd < 1.8 || c.lostT > 10)){
+      c.seen = true; startGesture(c, 'found'); c.mood = 'found'; c.foundT = 1.2;
+    }
+    if (c.foundT > 0){ c.foundT -= dt; if (c.foundT <= 0 && c.mood==='found') c.mood='watch'; }
+    // yielding when tangled with another stalk
+    c.yieldT = Math.max(0, c.yieldT - dt); c.yieldS.goal = c.yieldT > 0 ? 1 : 0; const yl = Math.max(0, c.yieldS.step(dt));
+    // stalk: bends toward a point above/below the player, sways like a slow wave
+    const chainAim = gaze.add(new V3(0, h*1.4 - 0.5*yl, 0));
+    if (yl > 0.01 && c.yieldDir) chainAim.addInPlace(c.yieldDir.scale(1.0*yl));
+    const base = [0.16, 0.3, 0.46].map(w => Math.max(0, w*c.bend*(1 + lean*0.9 + 0.4*yl)));
+    c.chainNodes.forEach((n,i)=>{
+      const q = Q.Slerp(n.rotationQuaternion || Q.Identity(), aimQuat(n, chainAim), base[i]);
+      const a = amp*(1+i*0.25);
+      const wave = Q.RotationYawPitchRoll(0, a*Math.sin(t*1.25 + c.phase - i*0.9), a*Math.sin(t*0.95 + c.phase*1.3 - i*0.8));
+      setSmooth(n, q.multiply(wave), 3.2 + i*0.8, dt);
+    });
+    // cup: always aims at me, with dog-like head tilt (roll about its own axis)
+    const qTip = aimQuat(c.tipNode, gaze, 1.5).multiply(Q.RotationAxis(UP, roll + (c.yieldRoll||0)*yl + 0.04*Math.sin(t*2.1 + c.phase)));
+    setSmooth(c.tipNode, qTip, 6.5, dt);
+    c.gaze = gaze;
+  }
+  // keep stalks, cups and eyes from passing through each other
+  solveCollisions(dt);
+  for (const c of CUPS){ const gaze = c.gaze;
+    // eye: fast but smoothed, micro-saccades around my face, limited by the socket
+    c.saccT -= dt;
+    if (c.saccT <= 0){
+      if (c.seen){ const r = 0.04 + 0.01*Math.hypot(head.x-gaze.x, head.z-gaze.z);
+        c.sacc.set(rnd(-r,r), rnd(-r,r)+0.02, rnd(-r,r)); c.saccT = Math.random()<0.25 ? rnd(0.08,0.2) : rnd(0.4,1.6); }
+      else { const r = 0.8; c.sacc.set(rnd(-r,r), rnd(-r*.5,r*.5), rnd(-r,r)); c.saccT = rnd(0.15,0.45); } }
+    const eyeTarget = (c.seen ? head : gaze).add(c.sacc);
+    setSmooth(c.globeNode, aimQuat(c.globeNode, eyeTarget, 0.9), 18, dt);
+    // is the eye on me?
+    const fwd = V3.TransformNormal(UP, c.globeNode.getWorldMatrix()).normalize();
+    const to = head.subtract(c.globeNode.getAbsolutePosition()).normalize();
+    if (c.seen && V3.Dot(fwd, to) > 0.96) locked++;
+  }
+
+  uiT -= dt;
+  if (uiT <= 0){ uiT = 0.2;
+    const moods = CUPS.map(c=>c.mood);
+    const lost = CUPS.filter(c=>!c.seen).length;
+    const label = moods.includes('found') ? 'Found you!' : lost === 3 ? 'Lost you' : lost ? 'Searching' : CUPS.some(c=>c.yieldT>0) ? 'Untangling' : startleT > 0 ? 'Alarmed' : moods.some(m=>m==='dogTilt'||m==='tilt'||m==='bob') ? 'Curious' : moods.includes('peer') ? 'Scrutinising'
+      : moods.some(m=>m==='rise'||m==='dip') ? 'Seeking an angle' : speed > 0.4 ? 'Tracking you' : started ? 'Watching you' : 'Dormant';
+    elState.textContent = label; elDist.textContent = dist.toFixed(1) + ' m'; elLock.textContent = locked + ' / 3';
+  }
+});
+
+/* ---------- entry, pointer lock, touch pad ---------- */
+const gate = document.getElementById('gate');
+const music = document.getElementById('music'), soundBtn = document.getElementById('sound');
+let musicOn = true, fadeId = 0;
+function fadeTo(target){ const id = ++fadeId; const step = ()=>{ if (id !== fadeId) return; const d = target - music.volume;
+  if (Math.abs(d) < 0.02){ music.volume = target; if (!target) music.pause(); return; } music.volume = Math.max(0, Math.min(1, music.volume + Math.sign(d)*0.02)); setTimeout(step, 40); }; step(); }
+function setMusic(on){ musicOn = on; soundBtn.setAttribute('aria-pressed', on); soundBtn.textContent = on ? 'Music on' : 'Music off';
+  if (on){ const p = music.play(); if (p && p.catch) p.catch(()=>{}); fadeTo(0.6); } else fadeTo(0); }
+soundBtn.addEventListener('click', e=>{ e.stopPropagation(); setMusic(!musicOn); });
+addEventListener('keydown', e=>{ if ((e.key === 'm' || e.key === 'M') && started) setMusic(!musicOn); });
+music.volume = 0;
+// Enter: fullscreen + mouse capture. Esc (or leaving the window) pauses and brings back this screen.
+let paused = false;
+const isFull = ()=> !!(document.fullscreenElement || document.webkitFullscreenElement);
+function goFull(){ const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!f || isFull()) return Promise.resolve(); try { const p = f.call(el, {navigationUI:'hide'}); return (p && p.catch) ? p.catch(()=>{}) : Promise.resolve(); } catch(e){ return Promise.resolve(); } }
+function lockMouse(){ if (TOUCH) return; try { const p = canvas.requestPointerLock?.(); if (p && p.catch) p.catch(()=>{}); } catch(e){} }
+function pause(){
+  if (!started || paused) return; paused = true;
+  engine.stopRenderLoop(); music.pause();
+  if (document.pointerLockElement) try { document.exitPointerLock(); } catch(e){}
+  if (isFull()) try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch(e){}
+  document.getElementById('gateTitle').innerHTML = 'Paused in the <i>chamber</i>';
+  bar.parentElement.hidden = true; msg.hidden = true; enterBtn.textContent = 'Resume'; gate.hidden = false; enterBtn.focus();
+}
+enterBtn.addEventListener('click', ()=>{
+  gate.hidden = true; canvas.focus();
+  const first = !started; started = true;
+  if (paused){ paused = false; engine.runRenderLoop(()=>scene.render()); }
+  if (first) setMusic(true); else if (musicOn){ const p = music.play(); if (p && p.catch) p.catch(()=>{}); fadeTo(0.6); }
+  goFull().then(lockMouse);   // capture the mouse once the fullscreen switch has settled
+});
+document.addEventListener('pointerlockchange', ()=>{ if (!document.pointerLockElement && started && gate.hidden) pause(); });
+document.addEventListener('fullscreenchange', ()=>{ if (!isFull()) pause(); });
+document.addEventListener('webkitfullscreenchange', ()=>{ if (!isFull()) pause(); });
+addEventListener('keydown', e=>{ if (e.key === 'Escape') pause(); });
+addEventListener('blur', ()=>{ pause(); });
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden) pause(); });
+canvas.addEventListener('click', ()=>{ if (!TOUCH && started && !paused && document.pointerLockElement !== canvas){ try{ const p=canvas.requestPointerLock?.(); if(p&&p.catch)p.catch(()=>{});}catch(e){} } });
+const held = {run:false};
+// touch: left half = floating joystick, right half = look (dragging there never moves you)
+const stick = document.getElementById('stick'), knob = document.getElementById('knob');
+const joy = {id:null, ox:0, oy:0, x:0, y:0}, look = {id:null, x:0, y:0};
+const R = 64;
+function stickAt(x, y){ stick.style.left = (x-70)+'px'; stick.style.top = (y-70)+'px'; stick.style.bottom = 'auto'; }
+function stickHome(){ stick.style.left = ''; stick.style.top = ''; stick.style.bottom = ''; knob.style.transform = ''; stick.classList.remove('on','run'); }
+canvas.addEventListener('pointerdown', e=>{
+  if (e.pointerType !== 'touch' || !started) return;
+  if (e.clientX < innerWidth*0.45 && joy.id === null){ joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0; stickAt(e.clientX, e.clientY); stick.classList.add('on'); }
+  else if (look.id === null){ look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; }
+  try { canvas.setPointerCapture(e.pointerId); } catch(_){}
+  e.preventDefault();
+});
+canvas.addEventListener('pointermove', e=>{
+  if (e.pointerId === joy.id){
+    let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const L = Math.hypot(dx, dy);
+    if (L > R){ dx *= R/L; dy *= R/L; }
+    joy.x = dx/R; joy.y = dy/R; knob.style.transform = `translate(${dx}px, ${dy}px)`;
+  } else if (e.pointerId === look.id){
+    const dx = e.clientX - look.x, dy = e.clientY - look.y; look.x = e.clientX; look.y = e.clientY;
+    cam.rotation.y += dx*0.0055; cam.rotation.x = Math.max(-1.1, Math.min(1.1, cam.rotation.x + dy*0.0045));
+  }
+});
+const endTouch = e=>{ if (e.pointerId === joy.id){ joy.id = null; joy.x = joy.y = 0; stickHome(); } if (e.pointerId === look.id) look.id = null; };
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>canvas.addEventListener(t, endTouch));
+addEventListener('keydown', e=>{ if (e.key === 'Shift') running = true; });
+addEventListener('keyup', e=>{ if (e.key === 'Shift') running = false; });
+addEventListener('blur', ()=>{ running = false; });
+scene.onBeforeRenderObservable.add(()=>{
+  // stick: dead zone, gentle response curve; running only when held at the rim for a moment
+  const jm = Math.hypot(joy.x, joy.y), dtS = engine.getDeltaTime()/1000;
+  joy.rimT = jm > 0.95 ? (joy.rimT||0) + dtS : 0; held.stickRun = joy.rimT > 0.35;
+  stick.classList.toggle('run', held.stickRun);
+  cam.speed = (running || held.stickRun) ? 0.17 : 0.055;
+  if (jm < 0.18) return;
+  const amt = held.stickRun ? 1 : Math.pow((Math.min(jm,0.95) - 0.18)/0.77, 1.6)*0.9 + 0.1;   // light push = slow stroll
+  const f = -joy.y/jm*amt, r = joy.x/jm*amt;
+  const fw = cam.getDirection(V3.Forward()); fw.y=0; fw.normalize(); const rt = cam.getDirection(V3.Right()); rt.y=0; rt.normalize();
+  const k = cam._computeLocalCameraSpeed();   // same frame-rate-independent scaling as the keyboard
+  cam.cameraDirection.addInPlace(fw.scale(f*k).add(rt.scale(r*k)));
+});
+
+engine.runRenderLoop(()=>scene.render());
+addEventListener('resize', ()=>engine.resize());
+})();
+</script>
+
+</body>
+</html>

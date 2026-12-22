@@ -1,0 +1,7 @@
+# File types for the 3D model and the music
+AddType model/gltf-binary .glb
+AddType audio/mpeg .mp3
+# Compression (if the server has it enabled)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html application/javascript model/gltf-binary
+</IfModule>
