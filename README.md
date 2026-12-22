@@ -2,7 +2,7 @@
 
 Experiencia 3D en primera persona para el navegador: entra en un invernadero sellado y rodea a la Mycelial Entity, una criatura cuyos tres ojos te siguen.
 
-Versión en línea: https://defectosespeciales.github.io/mycelial-entity/
+Versión en línea: https://defectosespeciales.github.io/mycelialentity/
 
 ## Derechos
 
